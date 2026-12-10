@@ -20,7 +20,6 @@ import java.time.LocalDateTime
 @Entity
 @Table(name = "pass_request")
 class PassRequest(
-    var id: Long = 0,
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

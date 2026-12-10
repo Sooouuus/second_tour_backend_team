@@ -1,34 +1,25 @@
 package ru.nto.team
 
-import org.springframework.http.HttpStatus
-import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import jakarta.validation.constraints.Pattern
 
-// TODO: implement domain errors and validation errors. This only makes unfinished routes usable.
-class ApiException(val status: Int, message: String) : RuntimeException(message)
-sealed class ApiException(val status: HttpStatus, message: String) : RuntimeException(message)
+// TODO: connect this class to staff using JPA; id is generated, code is unique.
+@Entity
+@Table(name = "staff")
+class Staff(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long,
 
-@RestControllerAdvice
-class ApiExceptionHandler {
-    @ExceptionHandler(ApiException::class)
-    fun unfinished(error: ApiException): ResponseEntity<Map<String, String>> =
-        ResponseEntity.status(error.status).body(mapOf("error" to error.message!!))
+    @field:Pattern(regexp = "^[A-Za-z0-9]{4}$")
+    @Column(name = "code", unique = true, nullable = false)
+    var code: String,
 
-    @ExceptionHandler(ValidErrors::class)
-    fun validErrors(errors: ValidErrors): ResponseEntity<Map<String, Map<String, String>>> =
-        ResponseEntity.status(HttpStatus.BAD_REQUEST).body(mapOf("errors" to errors.errors))
-
-    @ExceptionHandler(MethodArgumentTypeMismatchException::class)
-    fun typeMismatch(): ResponseEntity<Map<String, String>> =
-        ResponseEntity.status(HttpStatus.NOT_FOUND).body(mapOf("error" to "Request not found"))
-}
-
-class InvalidStaffCode: ApiException(status = HttpStatus.BAD_REQUEST, "Invalid code format")
-class InvalidStatus: ApiException(status = HttpStatus.BAD_REQUEST, "Invalid status")
-class UnauthorizedStaffCode: ApiException(status = HttpStatus.UNAUTHORIZED, "Unauthorized")
-class RequestNotFound: ApiException(status = HttpStatus.NOT_FOUND, "Request not found")
-class InvalidStatusAction: ApiException(status = HttpStatus.CONFLICT, "Invalid status transition")
-class DuplicateRequest: ApiException(status = HttpStatus.CONFLICT, "Duplicate request")
-
-class ValidErrors(val errors: Map<String, String>): RuntimeException("")
+    @Column(name = "full_name", nullable = false)
+    var fullName: String
+)

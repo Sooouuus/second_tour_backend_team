@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.*
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 
 // TODO: implement domain errors and validation errors. This only makes unfinished routes usable.
-class ApiException(val status: Int, message: String) : RuntimeException(message)
 sealed class ApiException(val status: HttpStatus, message: String) : RuntimeException(message)
 
 @RestControllerAdvice
